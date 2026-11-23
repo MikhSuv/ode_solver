@@ -2,6 +2,8 @@ cmake_minimum_required(VERSION 3.20)
 
 project(ode_solve LANGUAGES Fortran)
 
+include(CTest)
+
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
   set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
 endif()
@@ -58,6 +60,21 @@ function(configure_ode_target target)
   endforeach()
 endfunction()
 
+function(configure_ode_link_target target)
+  foreach(flag IN LISTS ODE_DEBUG_LINK_FLAGS)
+    target_link_options(${target} PRIVATE $<$<CONFIG:Debug>:${flag}>)
+  endforeach()
+
+  foreach(flag IN LISTS ODE_RELEASE_LINK_FLAGS)
+    target_link_options(${target} PRIVATE $<$<CONFIG:Release>:${flag}>)
+  endforeach()
+endfunction()
+
+function(configure_ode_executable target)
+  configure_ode_target(${target})
+  configure_ode_link_target(${target})
+endfunction()
+
 function(setup_library target)
   set(MOD_DIR "${CMAKE_CURRENT_BINARY_DIR}/modules/${target}")
 
@@ -88,12 +105,8 @@ add_executable(ode_solve
 )
 
 target_link_libraries(ode_solve PRIVATE ode_solver)
-configure_ode_target(ode_solve)
+configure_ode_executable(ode_solve)
 
-foreach(flag IN LISTS ODE_DEBUG_LINK_FLAGS)
-  target_link_options(ode_solve PRIVATE $<$<CONFIG:Debug>:${flag}>)
-endforeach()
-
-foreach(flag IN LISTS ODE_RELEASE_LINK_FLAGS)
-  target_link_options(ode_solve PRIVATE $<$<CONFIG:Release>:${flag}>)
-endforeach()
+if(BUILD_TESTING)
+  add_subdirectory(tests)
+endif()
