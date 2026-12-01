@@ -95,6 +95,7 @@ add_library(ode_solver STATIC
   src/problem.f90
   src/rhs_function_interface.f90
   src/rk4.f90
+  src/adams.f90
 )
 
 setup_library(ode_solver)
@@ -108,5 +109,5 @@ target_link_libraries(ode_solve PRIVATE ode_solver)
 configure_ode_executable(ode_solve)
 
 if(BUILD_TESTING)
-  add_subdirectory(tests)
+  add_subdirectory(test)
 endif()
