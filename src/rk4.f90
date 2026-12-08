@@ -4,6 +4,7 @@
 module rk4
   use precision_mod
   use rhs_function_interface
+  use step_count, only: number_of_steps
   implicit none
 
 contains
@@ -17,7 +18,7 @@ contains
   ! Result:
   !   x - array of shape (0:n, size(x_0)); row i stores X(t_i), t_i = i*h.
   !
-  ! The number of steps n is the largest integer such that n*h <= t_end.
+  ! The number of steps n is number_of_steps(t_end, h).
   function solve_rk4(f, x_0, h, t_end) result(x)
     procedure(ode_rhs) :: f
     real(dp), intent(in) :: x_0(:)
@@ -33,7 +34,7 @@ contains
 
     d = size(x_0)
 
-    n = floor(t_end / h)
+    n = number_of_steps(t_end, h)
 
     ! n steps produce n+1 points: t_0 = 0, ..., t_n = n*h.
     allocate(x(0:n, d))

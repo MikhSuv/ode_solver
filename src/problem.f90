@@ -12,9 +12,6 @@ module problem_conditions
   use precision_mod
   implicit none
 
-  ! ! Number of components of the state vector X.
-  ! integer, parameter :: dim = 4
-
   ! End of the integration interval.
   real(dp), parameter :: t_end = 100.0_dp
 

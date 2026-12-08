@@ -33,6 +33,14 @@ program test_rk4_api
   x = solve_rk4(rhs_zero, x0, 0.3_dp, 1.0_dp)
   call assert_equal_int(size(x, 1), 4, 'h = 0.3: n = 3 (floor)')
 
+  ! In double precision 0.7/0.1 = 6.999999999999999 and 0.3/0.1 = 2.9999999999999996;
+  ! the last step must not be lost because of that.
+  x = solve_rk4(rhs_zero, x0, 0.1_dp, 0.7_dp)
+  call assert_equal_int(size(x, 1), 8, 'h = 0.1, t_end = 0.7: n = 7 (round-off)')
+
+  x = solve_rk4(rhs_zero, x0, 0.1_dp, 0.3_dp)
+  call assert_equal_int(size(x, 1), 4, 'h = 0.1, t_end = 0.3: n = 3 (round-off)')
+
   deallocate(x)
   call finish()
 end program test_rk4_api

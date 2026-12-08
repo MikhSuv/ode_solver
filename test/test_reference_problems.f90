@@ -9,7 +9,13 @@ module test_reference_problems
   public :: rhs_harmonic
   public :: rhs_exp, exact_exp
   public :: rhs_poly, exact_poly
+  public :: rhs_decay, exact_decay, decay_rate
   public :: rhs_zero
+
+  ! Rate of the decay problem x' = -decay_rate*x. With h = 0.1 the product
+  ! decay_rate*h = 2 lies outside the stability region of the fourth-order
+  ! extrapolation Adams method and inside the one of the interpolation method.
+  real(dp), parameter :: decay_rate = 20.0_dp
 
 contains
   function rhs_sin(t, x) result(dx)
@@ -80,6 +86,21 @@ contains
 
     y = t**4 / 4.0_dp
   end function exact_poly
+
+  function rhs_decay(t, x) result(dx)
+    real(dp), intent(in) :: t
+    real(dp), intent(in) :: x(:)
+    real(dp) :: dx(size(x))
+
+    dx = -decay_rate * x
+  end function rhs_decay
+
+  pure function exact_decay(t) result(y)
+    real(dp), intent(in) :: t
+    real(dp) :: y
+
+    y = exp(-decay_rate * t)
+  end function exact_decay
 
   function rhs_zero(t, x) result(dx)
     real(dp), intent(in) :: t
